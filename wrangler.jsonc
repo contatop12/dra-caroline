@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dra-caroline",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // O Worker roda antes dos assets para aplicar os 301 das URLs antigas e o noindex no workers.dev.
+    "run_worker_first": true
+  }
+  // Domínio próprio: descomente quando for apontar carolinemourao.com.br para este Worker
+  // (isso substitui o site atual em WordPress — confirme antes; o domínio precisa estar na Cloudflare).
+  // "routes": [
+  //   { "pattern": "carolinemourao.com.br", "custom_domain": true },
+  //   { "pattern": "www.carolinemourao.com.br", "custom_domain": true }
+  // ]
+}
