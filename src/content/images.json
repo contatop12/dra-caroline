@@ -1,0 +1,231 @@
+{
+ "cards/abdomen": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#683828"
+ },
+ "cards/bioestimulador": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#988888"
+ },
+ "cards/eletroporacao-exossomos": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#d8b8a8"
+ },
+ "cards/erbium-laser": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#f8f8f8"
+ },
+ "cards/fios-pdo": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#e8c8b8"
+ },
+ "cards/gluteos": {
+  "w": 560,
+  "h": 553,
+  "widths": [
+   360,
+   560
+  ],
+  "color": "#683828"
+ },
+ "cards/liftera-2": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#b89878"
+ },
+ "cards/luz-intensa-pulsada": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#c8b8b8"
+ },
+ "cards/preenchimentos": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#b89888"
+ },
+ "cards/radiofrequencia-microagulhada": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#d8d8d8"
+ },
+ "cards/toxina-botulinica": {
+  "w": 800,
+  "h": 600,
+  "widths": [
+   360,
+   560,
+   800
+  ],
+  "color": "#b8b8b8"
+ },
+ "dra/banner-dra-caroline": {
+  "w": 1920,
+  "h": 900,
+  "widths": [
+   480,
+   800,
+   1200,
+   1920
+  ],
+  "color": "#180808"
+ },
+ "dra/dra-caroline-mourao-perfil": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   480,
+   800,
+   1080
+  ],
+  "color": "#e8e8e8"
+ },
+ "dra/dra-caroline-mourao-retrato": {
+  "w": 1080,
+  "h": 1350,
+  "widths": [
+   480,
+   800,
+   1080
+  ],
+  "color": "#e8e8e8"
+ },
+ "dra/frase-dra-caroline": {
+  "w": 557,
+  "h": 495,
+  "widths": [
+   480,
+   557
+  ],
+  "color": "#d8c8b8"
+ },
+ "clinica/clinica-consultorio": {
+  "w": 720,
+  "h": 1280,
+  "widths": [
+   360,
+   540,
+   720
+  ],
+  "color": "#98a8a8"
+ },
+ "clinica/clinica-poster": {
+  "w": 720,
+  "h": 1280,
+  "widths": [
+   360,
+   540,
+   720
+  ],
+  "color": "#787878"
+ },
+ "clinica/clinica-tecnologia": {
+  "w": 720,
+  "h": 1280,
+  "widths": [
+   360,
+   540,
+   720
+  ],
+  "color": "#080808"
+ },
+ "3d/colageno-helice": {
+  "w": 1400,
+  "h": 1400,
+  "widths": [
+   480,
+   800,
+   1200,
+   1400
+  ],
+  "color": "transparent"
+ },
+ "3d/colageno-horizontal": {
+  "w": 1800,
+  "h": 820,
+  "widths": [
+   480,
+   800,
+   1200,
+   1800
+  ],
+  "color": "transparent"
+ },
+ "dra/banner-dra-caroline-mobile": {
+  "w": 922,
+  "h": 900,
+  "widths": [
+   480,
+   800,
+   922
+  ],
+  "color": "#080808"
+ },
+ "logo/logo-branco": {
+  "w": 440,
+  "h": 120,
+  "widths": [
+   220,
+   440
+  ],
+  "color": "transparent"
+ },
+ "logo/logo-vinho": {
+  "w": 440,
+  "h": 120,
+  "widths": [
+   220,
+   440
+  ],
+  "color": "transparent"
+ }
+}

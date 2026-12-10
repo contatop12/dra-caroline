@@ -1,0 +1,32 @@
+{
+  "name": "dra-caroline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site da Dra. Caroline Mourão (Dermatologia) + landing page de Preenchimento de Glúteos — gerador estático em TypeScript servido por Cloudflare Workers (static assets).",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "media": "tsx scripts/optimize-media.ts",
+    "video": "tsx scripts/optimize-video.ts",
+    "render3d": "tsx scripts/render-3d.ts",
+    "build": "tsx src/build/build.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/worker/tsconfig.json",
+    "dev": "npm run build && wrangler dev",
+    "preview": "npm run build && wrangler dev --remote",
+    "deploy": "npm run build && wrangler deploy",
+    "check": "npm run typecheck && npm run build && tsx scripts/check-dist.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@fontsource-variable/cormorant": "^5.3.1",
+    "@fontsource-variable/jost": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.0"
+  }
+}
