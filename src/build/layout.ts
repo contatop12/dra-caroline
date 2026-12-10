@@ -31,7 +31,7 @@ function header(path: string, wa: string) {
   ).join("");
   return `<header class="site-header" data-header>
   <div class="wrap site-header__inner">
-    <a class="brand" href="/" aria-label="${esc(SITE.brand)} — página inicial">${logo()}</a>
+    <a class="brand" href="/" aria-label="${esc(SITE.brand)} , página inicial">${logo()}</a>
     <nav class="nav" id="site-nav" aria-label="Principal">
       <ul class="nav__list">${items}</ul>
       <a class="btn btn--wa nav__cta" href="${wa}" target="_blank" rel="noopener" data-cta="menu">${ICON.whatsapp}<span>Agendar pelo WhatsApp</span></a>
@@ -47,7 +47,7 @@ function footer(wa: string) {
   return `<footer class="site-footer">
   <div class="wrap">
     <div class="footer-top">
-      <a class="brand" href="/" aria-label="${esc(SITE.brand)} — página inicial">${logo("logo--footer")}</a>
+      <a class="brand" href="/" aria-label="${esc(SITE.brand)} , página inicial">${logo("logo--footer")}</a>
       <p class="footer-quote">Tratamentos faciais e corporais personalizados, com foco na beleza natural e no envelhecimento saudável.</p>
       <a class="btn btn--wa" href="${wa}" target="_blank" rel="noopener" data-cta="footer">${ICON.whatsapp}<span>Agendar consulta</span></a>
     </div>
@@ -55,7 +55,7 @@ function footer(wa: string) {
       <div>
         <p class="footer-title">Clínica</p>
         <address class="footer-list">
-          <a href="${mapsUrl}" target="_blank" rel="noopener">${ICON.pin}<span>${esc(SITE.address.street)}<br>${SITE.address.district} — ${SITE.address.city}, ${SITE.address.region}</span></a>
+          <a href="${mapsUrl}" target="_blank" rel="noopener">${ICON.pin}<span>${esc(SITE.address.street)}<br>${SITE.address.district}, ${SITE.address.city}, ${SITE.address.region}</span></a>
           <span>${ICON.clock}<span>${SITE.hours.label}</span></span>
         </address>
       </div>

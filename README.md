@@ -28,6 +28,10 @@ npm run render3d   # renders 3D da hélice de colágeno (requer Blender 5.x; GPU
 
 > O vídeo original `media-src/video/clinica.mov` (53 MB) não vai para o Git. Guarde-o fora do repositório.
 
+A foto do hero da home (`media-src/img/dra/hero-dra-caroline.png`, 2304×1152) é a foto original da doutora com o
+fundo ampliado por IA (outpaint via Codex) para dar respiro ao título; rosto, cabelo e roupa mantêm os pixels originais.
+O banner original fica em `media-src/originais/` (fora do processamento).
+
 ## Estrutura
 
 ```text

@@ -121,7 +121,7 @@ async function main() {
       page: P.home(),
       priority: 1,
       images: [
-        { loc: "/og-home.jpg", title: "Dra. Caroline Mourão — Dermatologista em São Paulo" },
+        { loc: "/og-home.jpg", title: "Dra. Caroline Mourão, dermatologista em São Paulo" },
         { loc: imageUrl("dra/dra-caroline-mourao-retrato", "webp", 800), title: "Dra. Caroline Mourão, médica dermatologista" },
       ],
     },
@@ -130,7 +130,7 @@ async function main() {
       priority: 0.9,
       images: [
         { loc: "/og-preenchimento-de-gluteos.jpg", title: "Preenchimento de glúteos em São Paulo" },
-        { loc: imageUrl("3d/colageno-helice", "webp", 1200), title: "Tripla hélice de colágeno — como age o bioestimulador" },
+        { loc: imageUrl("3d/colageno-helice", "webp", 1200), title: "Tripla hélice de colágeno: como age o bioestimulador" },
       ],
     },
     { page: P.notFound(), priority: 0 },
