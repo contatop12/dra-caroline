@@ -42,7 +42,7 @@ function contactBlock(wa: string, title: string, lead: string) {
       <p class="section-lead">${lead}</p>
       <ul class="contact__list">
         <li><span class="contact__icon">${ICON.whatsapp}</span><span><strong>WhatsApp</strong><a href="${wa}" target="_blank" rel="noopener" data-cta="contato">${SITE.phoneDisplay}</a></span></li>
-        <li><span class="contact__icon">${ICON.pin}</span><span><strong>Endereço</strong><a href="${mapsUrl}" target="_blank" rel="noopener">${esc(SITE.address.street)} — ${SITE.address.district}, ${SITE.address.city}</a></span></li>
+        <li><span class="contact__icon">${ICON.pin}</span><span><strong>Endereço</strong><a href="${mapsUrl}" target="_blank" rel="noopener">${esc(SITE.address.street)}, ${SITE.address.district}, ${SITE.address.city}</a></span></li>
         <li><span class="contact__icon">${ICON.clock}</span><span><strong>Horário</strong>${SITE.hours.label}</span></li>
         <li><span class="contact__icon">${ICON.instagram}</span><span><strong>Instagram</strong><a href="${SITE.instagram}" target="_blank" rel="noopener">${SITE.instagramHandle}</a></span></li>
       </ul>
@@ -67,7 +67,7 @@ function procCard(p: Procedimento, i: number) {
   const ext = p.href ? "" : ' target="_blank" rel="noopener"';
   return `<article class="proc${p.href ? " proc--featured" : ""}" data-reveal style="--i:${i}" data-tilt>
     <a class="proc__link" href="${href}"${ext} data-cta="proc-${p.slug}">
-      <div class="proc__media">${picture(p.image, { alt: `${p.title} — Dra. Caroline Mourão, dermatologista em São Paulo`, sizes: "(min-width: 1100px) 300px, (min-width: 700px) 40vw, 80vw", max: 800 })}</div>
+      <div class="proc__media">${picture(p.image, { alt: `${p.title} com a Dra. Caroline Mourão, dermatologista em São Paulo`, sizes: "(min-width: 1100px) 300px, (min-width: 700px) 40vw, 80vw", max: 800 })}</div>
       <div class="proc__body">
         <h4 class="proc__title">${p.title}</h4>
         <p class="proc__text">${p.summary}</p>
@@ -79,13 +79,13 @@ function procCard(p: Procedimento, i: number) {
 }
 
 export function home(): Page {
-  const title = `${SITE.brand} | Dermatologista em São Paulo — Cerqueira César`;
+  const title = `${SITE.brand} | Dermatologista em São Paulo, Cerqueira César`;
   const description =
     "Dermatologista em São Paulo (Cerqueira César): Dra. Caroline Mourão. Preenchimentos, bioestimuladores, toxina, fios de PDO, laser e tecnologias. Agende já.";
 
   const main = `
 <section class="hero hero--home" data-theme="dark" aria-labelledby="hero-title">
-  <div class="hero__media" data-parallax="0.18" aria-hidden="true">${picture("dra/banner-dra-caroline", { alt: "", sizes: "100vw", eager: true, className: "hero__img", art: { key: "dra/banner-dra-caroline-mobile", media: "(max-width: 760px)", sizes: "100vw" } })}</div>
+  <div class="hero__media" data-parallax="0.18" aria-hidden="true">${picture("dra/hero-dra-caroline", { alt: "", sizes: "100vw", eager: true, className: "hero__img", art: { key: "dra/hero-dra-caroline-mobile", media: "(max-width: 760px)", sizes: "100vw" } })}</div>
   <div class="hero__veil" aria-hidden="true"></div>
   <div class="wrap hero__inner">
     <div class="hero__content">
@@ -154,7 +154,7 @@ export function home(): Page {
         <h2 class="section-title" id="about-title">Conheça a <em>Dra. Caroline Mourão</em></h2>
         <p class="about__crm">${crmLine}</p>
       </header>
-      <p data-reveal>Dermatologista dedicada a tratamentos individualizados, que unem ciência, tecnologia e um olhar cuidadoso para a beleza natural — em cada fase da vida.</p>
+      <p data-reveal>Dermatologista dedicada a tratamentos individualizados, que unem ciência, tecnologia e um olhar cuidadoso para a beleza natural, em cada fase da vida.</p>
       <ul class="cred-list">
         ${SITE.doctor.credentials.map((c, i) => `<li data-reveal style="--i:${i}"><span>${[ICON.award, ICON.spark, ICON.heart][i]}</span>${c}</li>`).join("")}
       </ul>
@@ -169,9 +169,9 @@ export function home(): Page {
   <div class="wrap clinic__grid">
     <div class="clinic__text" data-reveal>
       <p class="eyebrow eyebrow--light">A clínica</p>
-      <h2 class="section-title" id="clinic-title">Seja bem-vindo à sua <em>Clínica Médica de Estética Avançada</em></h2>
+      <h2 class="section-title" id="clinic-title">Conheça a sua <em>Clínica Médica de Estética Avançada</em></h2>
       <p>Estrutura completa, ambiente sofisticado e localização privilegiada em Cerqueira César, São Paulo.</p>
-      <p>Atendimento personalizado e exclusivo — do acolhimento à tecnologia de cada consultório.</p>
+      <p>Atendimento personalizado e exclusivo, do acolhimento à tecnologia de cada consultório.</p>
       <a class="btn btn--light" href="${WA.home}" target="_blank" rel="noopener" data-cta="clinica" data-magnetic>${ICON.whatsapp}<span>Entrar em contato</span></a>
     </div>
     <div class="clinic__media">
@@ -194,7 +194,7 @@ export function home(): Page {
     <figure class="quote__body" data-reveal>
       <span class="monogram" aria-hidden="true">CM</span>
       <blockquote><p>${FRASE.replace("não é vaidade", "<strong>não é vaidade</strong>").replace("todos os detalhes", "<strong>todos os detalhes</strong>")}</p></blockquote>
-      <figcaption>— ${SITE.doctor.name}</figcaption>
+      <figcaption>${SITE.doctor.name}</figcaption>
     </figure>
   </div>
 </section>
@@ -221,8 +221,8 @@ ${contactBlock(WA.home, "Vamos <em>conversar?</em>", "Agende sua consulta pelo W
       title,
       description,
       ogImage: "/og-home.jpg",
-      ogImageAlt: "Dra. Caroline Mourão — Dermatologista em São Paulo",
-      preload: preloadImage("dra/banner-dra-caroline-mobile", "100vw", undefined, "(max-width: 760px)") + preloadImage("dra/banner-dra-caroline", "100vw", undefined, "(min-width: 761px)"),
+      ogImageAlt: "Dra. Caroline Mourão, dermatologista em São Paulo",
+      preload: preloadImage("dra/hero-dra-caroline-mobile", "100vw", undefined, "(max-width: 760px)") + preloadImage("dra/hero-dra-caroline", "100vw", undefined, "(min-width: 761px)"),
       bodyClass: "page-home",
       wa: WA.home,
       jsonLd: [LD.clinic(), LD.doctor(), LD.website(), LD.webPage("/", title, description, ["WebPage", "MedicalWebPage"], { primaryImageOfPage: SITE.url + "/og-home.jpg" })],
@@ -269,7 +269,7 @@ export function gluteos(): Page {
     <div class="lp-hero__content">
       <nav class="breadcrumb" aria-label="Você está em" data-reveal><a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Preenchimento de glúteos</span></nav>
       <h1 class="lp-hero__title" id="lp-title"><span class="hero__kicker">Preenchimento de Glúteos em São Paulo</span><span class="display">${words("Contorno, firmeza e projeção <em>sem cirurgia.</em>")}</span></h1>
-      <p class="lp-hero__lead" data-reveal style="--i:3">Bioestimulador de colágeno e ácido hialurônico aplicados por dermatologista, em consultório e com anestesia local — para um bumbum mais firme, com curvas naturais e proporcionais ao seu corpo.</p>
+      <p class="lp-hero__lead" data-reveal style="--i:3">Bioestimulador de colágeno e ácido hialurônico aplicados por dermatologista, em consultório e com anestesia local, para um bumbum mais firme, com curvas naturais e proporcionais ao seu corpo.</p>
       <div class="hero__actions" data-reveal style="--i:4">
         ${ctaBtn("hero")}
         <a class="btn btn--ghost-light btn--lg" href="#como-funciona">Como funciona ${ICON.arrowDown}</a>
@@ -283,7 +283,7 @@ export function gluteos(): Page {
     <div class="lp-hero__visual" aria-hidden="false">
       <div class="lp-hero__arch" data-reveal="clip">${picture("cards/gluteos", { alt: "Região dos glúteos de uma mulher, ilustrando o contorno tratado no preenchimento de glúteos", sizes: "(min-width: 1000px) 420px, 78vw", eager: true })}</div>
       <div class="lp-hero__helix" data-parallax="-0.22" data-float>${picture("3d/colageno-helice", { alt: "Ilustração 3D de uma tripla hélice de colágeno com microesferas, representando o bioestimulador", sizes: "(min-width: 1000px) 360px, 60vw", max: 800, eager: true })}</div>
-      <div class="lp-hero__tag" data-parallax="0.12"><strong>18–24 meses</strong><span>de efeito médio do bioestimulador</span></div>
+      <div class="lp-hero__tag" data-parallax="0.12"><strong>18 a 24 meses</strong><span>de efeito médio do bioestimulador</span></div>
       <span class="pearl pearl--1" data-parallax="-0.3" aria-hidden="true"></span>
       <span class="pearl pearl--2" data-parallax="0.25" aria-hidden="true"></span>
       <span class="pearl pearl--3" data-parallax="-0.15" aria-hidden="true"></span>
@@ -301,7 +301,7 @@ export function gluteos(): Page {
       <p class="eyebrow">Em resumo</p>
       <h2 class="section-title" id="resumo-title">O que é o <em>preenchimento de glúteos?</em></h2>
       <p class="capsule">${RESUMO}</p>
-      <p class="summary__meta">Responsável técnica: ${SITE.doctor.name} — ${SITE.doctor.crm[0].label} · ${SITE.doctor.crm[0].rqe}</p>
+      <p class="summary__meta">Responsável técnica: ${SITE.doctor.name} · ${SITE.doctor.crm[0].label} · ${SITE.doctor.crm[0].rqe}</p>
     </div>
     <dl class="facts">
       ${FATOS.map((f, i) => `<div class="fact" data-reveal style="--i:${i}"><dt>${f.label}</dt><dd><strong>${f.value}</strong><span>${f.note}</span></dd></div>`).join("")}
@@ -311,7 +311,7 @@ export function gluteos(): Page {
 
 <section class="section pains" aria-labelledby="dores-title">
   <div class="wrap">
-    ${sectionHead("Você se identifica?", `Você se cuida, treina… <em>e o espelho ainda não responde?</em>`, "Glúteos mudam com o tempo, com o emagrecimento e com a gestação — e nem sempre o esforço na academia devolve a firmeza e o contorno que você gostaria de ver.", "section-head--center")}
+    ${sectionHead("Você se identifica?", `Você se cuida, treina… <em>e o espelho ainda não responde?</em>`, "Glúteos mudam com o tempo, com o emagrecimento e com a gestação, e nem sempre o esforço na academia devolve a firmeza e o contorno que você gostaria de ver.", "section-head--center")}
     <div class="pains__grid">
       ${DORES.map((d, i) => `<article class="pain" data-reveal style="--i:${i}" data-tilt><span class="pain__num">0${i + 1}</span><h3>${d.title}</h3><p>${d.text}</p></article>`).join("")}
       <article class="pain pain--answer" data-reveal style="--i:5">
@@ -350,7 +350,7 @@ export function gluteos(): Page {
       </article>`,
       ).join("")}
     </div>
-    <p class="safety" data-reveal>${ICON.shield}<span><strong>Segurança em primeiro lugar:</strong> não utilizamos PMMA (polimetilmetacrilato) — substância permanente associada a complicações graves quando usada para volume corporal.</span></p>
+    <p class="safety" data-reveal>${ICON.shield}<span><strong>Segurança em primeiro lugar:</strong> não utilizamos PMMA (polimetilmetacrilato), substância permanente associada a complicações graves quando usada para volume corporal.</span></p>
   </div>
 </section>
 
@@ -385,7 +385,7 @@ export function gluteos(): Page {
 <section class="section steps" id="como-funciona" aria-labelledby="etapas-title">
   <div class="wrap steps__grid">
     <div class="steps__aside">
-      ${sectionHead("Passo a passo", `Como funciona, <em>do primeiro contato ao resultado</em>`, "Um processo médico, transparente e sem pressa — você entende cada etapa antes de decidir.")}
+      ${sectionHead("Passo a passo", `Como funciona, <em>do primeiro contato ao resultado</em>`, "Um processo médico, transparente e sem pressa: você entende cada etapa antes de decidir.")}
       <div data-reveal>${ctaBtn("etapas")}</div>
     </div>
     <div class="timeline" data-timeline>
@@ -461,7 +461,7 @@ export function gluteos(): Page {
   <div class="final-cta__art" data-parallax="-0.12" aria-hidden="true">${picture("3d/colageno-helice", { alt: "", sizes: "(min-width: 900px) 420px, 70vw", max: 800 })}</div>
   <div class="wrap final-cta__inner" data-reveal>
     <p class="eyebrow eyebrow--light">Avaliação individual</p>
-    <h2 class="section-title" id="final-title">Seu contorno, <em>no seu tempo</em> — com quem entende de pele.</h2>
+    <h2 class="section-title" id="final-title">Seu contorno, <em>no seu tempo</em>, com quem entende de pele.</h2>
     <p>Agende sua avaliação com a Dra. Caroline Mourão e descubra qual plano faz sentido para o seu corpo.</p>
     ${ctaBtn("final")}
   </div>
@@ -481,7 +481,7 @@ ${contactBlock(wa, "Agende sua <em>avaliação</em>", "Atendimento de segunda a 
       title: LP.seoTitle,
       description: LP.description,
       ogImage: "/og-preenchimento-de-gluteos.jpg",
-      ogImageAlt: "Preenchimento de Glúteos em São Paulo — Dra. Caroline Mourão",
+      ogImageAlt: "Preenchimento de glúteos em São Paulo com a Dra. Caroline Mourão",
       preload: preloadImage("cards/gluteos", "(min-width: 1000px) 420px, 78vw"),
       bodyClass: "page-lp",
       wa,

@@ -39,8 +39,8 @@ const OVERRIDES: Record<string, Preset["crop"]> = {
 
 /** Variações extras geradas a partir de um mesmo original (art direction). */
 const VARIANTS: { from: string; group: string; name: string; crop: NonNullable<Preset["crop"]> }[] = [
-  // banner horizontal → recorte quase quadrado centrado na doutora, para o hero no celular
-  { from: "img/dra/banner-dra-caroline.png", group: "dra", name: "banner-dra-caroline-mobile", crop: { x: 0.52, y: 0, w: 0.48, h: 1 } },
+  // hero 2:1 (foto original + outpaint) → recorte vertical centrado na doutora, para o celular
+  { from: "img/dra/hero-dra-caroline.png", group: "dra", name: "hero-dra-caroline-mobile", crop: { x: 0.461, y: 0, w: 0.477, h: 1 } },
 ];
 
 export interface ImageEntry { w: number; h: number; widths: number[]; color: string }
@@ -132,7 +132,7 @@ const svgText = (lines: { t: string; y: number; size: number; color: string; fon
     .join("");
 
 async function ogHome() {
-  const bg = await sharp(join(SRC, "img", "dra", "banner-dra-caroline.png")).resize(W, H, { fit: "cover", position: "right" }).toBuffer();
+  const bg = await sharp(join(SRC, "img", "dra", "hero-dra-caroline.png")).resize(W, H, { fit: "cover", position: "right" }).toBuffer();
   const logo = await sharp(join(SRC, "img", "logo", "logo-branco.png")).trim().resize(360).toBuffer();
   const overlay = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
     <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#1a0710" stop-opacity=".92"/><stop offset=".55" stop-color="#1a0710" stop-opacity=".55"/><stop offset="1" stop-color="#1a0710" stop-opacity="0"/></linearGradient></defs>
@@ -140,7 +140,7 @@ async function ogHome() {
     ${svgText([
       { t: "Dermatologia clínica e estética avançada", y: 380, size: 34, color: "#F3E6DA", italic: true },
       { t: "Cerqueira César · São Paulo", y: 430, size: 24, color: "#DAC7B6", font: "Segoe UI, Arial, sans-serif", spacing: 2 },
-      { t: "CRM-SP 134.800 · RQE 40.444", y: 540, size: 20, color: "#BEAB88", font: "Segoe UI, Arial, sans-serif", spacing: 3 },
+      { t: "CRM/SP 134.800 · RQE 40.444", y: 540, size: 20, color: "#BEAB88", font: "Segoe UI, Arial, sans-serif", spacing: 3 },
     ])}
     <rect x="80" y="470" width="90" height="2" fill="#BEAB88"/>
   </svg>`);

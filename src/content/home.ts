@@ -18,7 +18,7 @@ export interface Categoria {
 export const CATEGORIAS: Categoria[] = [
   {
     id: "tecnologias",
-    eyebrow: "01 — Tecnologias",
+    eyebrow: "01 · Tecnologias",
     title: "Tecnologias",
     intro: "Equipamentos de última geração para tratar flacidez, textura, manchas e qualidade da pele com segurança.",
     items: [
@@ -31,11 +31,11 @@ export const CATEGORIAS: Categoria[] = [
   },
   {
     id: "faciais",
-    eyebrow: "02 — Face",
+    eyebrow: "02 · Face",
     title: "Procedimentos faciais",
     intro: "Injetáveis e fios aplicados com técnica individualizada, para resultados naturais e harmônicos.",
     items: [
-      { slug: "toxina-botulinica", title: "Toxina anti-rugas", image: "cards/toxina-botulinica", summary: "Suaviza rugas de expressão mantendo a naturalidade." },
+      { slug: "toxina-botulinica", title: "Toxina antirrugas", image: "cards/toxina-botulinica", summary: "Suaviza rugas de expressão mantendo a naturalidade." },
       { slug: "bioestimulador", title: "Bioestimulador", image: "cards/bioestimulador", summary: "Estimula a produção do próprio colágeno contra a flacidez." },
       { slug: "fios-pdo", title: "Fios de PDO", image: "cards/fios-pdo", summary: "Sustentação e estímulo de colágeno com fios absorvíveis." },
       { slug: "preenchimentos", title: "Preenchimentos", image: "cards/preenchimentos", summary: "Repõe volume e contorno com ácido hialurônico." },
@@ -43,7 +43,7 @@ export const CATEGORIAS: Categoria[] = [
   },
   {
     id: "corporais",
-    eyebrow: "03 — Corpo",
+    eyebrow: "03 · Corpo",
     title: "Procedimentos corporais",
     intro: "Protocolos para contorno, firmeza e qualidade da pele do corpo, sem cirurgia.",
     items: [
@@ -66,9 +66,9 @@ export const QUEIXAS: { key: string; label: string; icon: string }[] = [
 ];
 
 export const SOBRE_TEXTO = [
-  "Meu papel é ajudar a melhorar a autoestima e o bem-estar dos pacientes, utilizando tecnologias avançadas para tratar uma série de problemas de pele e aparência. Combinando conhecimento médico e técnicas modernas, consigo oferecer soluções personalizadas para cada necessidade.",
+  "Meu papel é ajudar a melhorar a autoestima e a qualidade de vida dos pacientes, utilizando tecnologias avançadas para tratar uma série de problemas de pele e aparência. Combinando conhecimento médico e técnicas modernas, consigo oferecer soluções personalizadas para cada necessidade.",
   "Tudo isso é feito de forma segura e eficaz, com foco em proporcionar resultados naturais e duradouros.",
-  "A combinação das tecnologias avançadas com um cuidado personalizado garante que cada paciente alcance seus objetivos estéticos e sinta-se bem consigo mesmo.",
+  "A combinação das tecnologias avançadas com um cuidado personalizado garante que cada paciente alcance seus objetivos estéticos e se sinta bem consigo mesmo.",
 ];
 
 export const FRASE = "Cuidar da beleza não é vaidade, é praticar diariamente o autocuidado, é olhar com carinho para si e entender que o amor próprio está em todos os detalhes.";

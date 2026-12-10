@@ -10,8 +10,8 @@ export const SITE = {
     name: "Dra. Caroline Mourão",
     role: "Médica dermatologista",
     crm: [
-      { label: "CRM-SP 134.800", rqe: "RQE 40.444", state: "SP" },
-      { label: "CRM-MS 8556", rqe: "RQE 4827", state: "MS" },
+      { label: "CRM/SP 134.800", rqe: "RQE 40.444", state: "SP" },
+      { label: "CRM/MS 8556", rqe: "RQE 4827", state: "MS" },
     ],
     credentials: [
       "Título de especialista em Dermatologia pela Sociedade Brasileira de Dermatologia (SBD)",
@@ -25,12 +25,12 @@ export const SITE = {
   instagram: "https://www.instagram.com/dracarolinemouraodermato/",
   instagramHandle: "@dracarolinemouraodermato",
   address: {
-    street: "Rua Cristiano Viana, 328 — Sala 1012",
+    street: "Rua Cristiano Viana, 328, Sala 1012",
     district: "Cerqueira César",
     city: "São Paulo",
     region: "SP",
     country: "BR",
-    full: "Rua Cristiano Viana, 328 — Sala 1012, Cerqueira César, São Paulo — SP",
+    full: "Rua Cristiano Viana, 328, Sala 1012, Cerqueira César, São Paulo, SP",
   },
   hours: { label: "Segunda a sexta, das 9h às 20h", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "20:00" },
   mapsQuery: "Rua Cristiano Viana, 328, Cerqueira César, São Paulo - SP",

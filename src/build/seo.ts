@@ -17,7 +17,7 @@ export function clinic() {
     description: SITE.description,
     url: SITE.url + "/",
     logo: abs("/img/logo/logo-vinho.png"),
-    image: [abs("/og-home.jpg"), abs(imageUrl("dra/banner-dra-caroline", "webp", 1200))],
+    image: [abs("/og-home.jpg"), abs(imageUrl("dra/hero-dra-caroline", "webp", 1200))],
     telephone: SITE.phoneE164,
     medicalSpecialty: "Dermatology",
     isAcceptingNewPatients: true,
@@ -63,7 +63,7 @@ export function doctor() {
         "@type": "EducationalOccupationalCredential",
         credentialCategory: "Registro profissional",
         name: `${c.label} / ${c.rqe}`,
-        recognizedBy: { "@type": "Organization", name: `Conselho Regional de Medicina — ${c.state}` },
+        recognizedBy: { "@type": "Organization", name: `Conselho Regional de Medicina (${c.state})` },
       })),
       { "@type": "EducationalOccupationalCredential", credentialCategory: "Título de especialista", name: "Especialista em Dermatologia", recognizedBy: { "@type": "Organization", name: "Sociedade Brasileira de Dermatologia" } },
       { "@type": "EducationalOccupationalCredential", credentialCategory: "Pós-graduação", name: "Pós-graduação em Cosmiatria", recognizedBy: { "@type": "CollegeOrUniversity", name: "Faculdade de Medicina da Universidade de São Paulo" } },
@@ -163,7 +163,7 @@ ${urls}
 }
 
 export function robotsTxt() {
-  return `# ${SITE.name} — ${SITE.url}
+  return `# ${SITE.name} (${SITE.url})
 # Buscadores e assistentes de IA são bem-vindos para indexar e citar o conteúdo público.
 
 User-agent: *
@@ -212,7 +212,7 @@ Sitemap: ${SITE.url}/sitemap.xml
 }
 
 export function llmsTxt() {
-  return `# ${SITE.brand} — Dermatologia em São Paulo
+  return `# ${SITE.brand}: Dermatologia em São Paulo
 
 > ${SITE.description} Médica responsável: ${SITE.doctor.name} (${SITE.doctor.crm.map((c) => `${c.label} / ${c.rqe}`).join("; ")}). Endereço: ${SITE.address.full}. Atendimento: ${SITE.hours.label}. WhatsApp: ${SITE.phoneDisplay}.
 
@@ -238,11 +238,11 @@ ${CATEGORIAS.map((c) => `### ${c.title}\n${c.items.map((i) => `- ${i.title}: ${i
 
 export function llmsFullTxt() {
   const out: string[] = [
-    `# ${SITE.brand} — conteúdo completo`,
+    `# ${SITE.brand}: conteúdo completo`,
     "",
     SITE.description,
     "",
-    `- Médica responsável: ${SITE.doctor.name} — ${SITE.doctor.role} (${SITE.doctor.crm.map((c) => `${c.label} / ${c.rqe}`).join("; ")})`,
+    `- Médica responsável: ${SITE.doctor.name}, ${SITE.doctor.role} (${SITE.doctor.crm.map((c) => `${c.label} / ${c.rqe}`).join("; ")})`,
     ...SITE.doctor.credentials.map((c) => `- ${c}`),
     `- Endereço: ${SITE.address.full}`,
     `- Horário: ${SITE.hours.label}`,
@@ -255,7 +255,7 @@ export function llmsFullTxt() {
     "## Especialidades",
     "",
   ];
-  for (const c of CATEGORIAS) out.push(`### ${c.title}`, c.intro, "", ...c.items.map((i) => `- **${i.title}** — ${i.summary}`), "");
+  for (const c of CATEGORIAS) out.push(`### ${c.title}`, c.intro, "", ...c.items.map((i) => `- **${i.title}:** ${i.summary}`), "");
   out.push(
     `## ${LP.title}`,
     `URL: ${SITE.url}${LP.path}`,
@@ -274,10 +274,10 @@ export function llmsFullTxt() {
     ...CONTRAINDICADO.map((i) => `- ${i}`),
     "",
     "### Como funciona",
-    ...ETAPAS.map((e, i) => `${i + 1}. **${e.title}** — ${e.text}`),
+    ...ETAPAS.map((e, i) => `${i + 1}. **${e.title}:** ${e.text}`),
     "",
     "### Linha do tempo do resultado",
-    ...LINHA_DO_TEMPO.map((l) => `- **${l.when} — ${l.title}:** ${l.text}`),
+    ...LINHA_DO_TEMPO.map((l) => `- **${l.when}, ${l.title}:** ${l.text}`),
     "",
     "### Preenchimento x cirurgia",
     "| Item | Preenchimento de glúteos | Cirurgia |",
