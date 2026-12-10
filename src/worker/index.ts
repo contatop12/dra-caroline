@@ -22,10 +22,14 @@ const REDIRECTS: Record<string, string> = {
   "/gluteos/": "/preenchimento-de-gluteos/",
 };
 
+/** Páginas servidas com barra final: a versão sem barra recebe 301 (o padrão do ASSETS seria 307). */
+const PAGES = new Set(["/preenchimento-de-gluteos/"]);
+
 export function redirectFor(pathname: string): string | undefined {
   const p = pathname.toLowerCase();
   const withSlash = p.endsWith("/") || p.includes(".") ? p : p + "/";
   if (REDIRECTS[withSlash]) return REDIRECTS[withSlash];
+  if (withSlash !== pathname && PAGES.has(withSlash)) return withSlash;
   if (p.startsWith("/wp-content/") || p.startsWith("/wp-includes/") || p.startsWith("/wp-json/")) return "/";
   return undefined;
 }
@@ -34,7 +38,11 @@ export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
     const target = redirectFor(url.pathname);
-    if (target) return Response.redirect(new URL(target, url.origin).toString(), 301);
+    if (target) {
+      const dest = new URL(target, url.origin);
+      dest.search = url.search; // mantém UTMs/gclid de anúncios
+      return Response.redirect(dest.toString(), 301);
+    }
 
     const res = await env.ASSETS.fetch(request);
     if (url.hostname.endsWith(".workers.dev")) {
