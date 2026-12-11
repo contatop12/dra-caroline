@@ -15,6 +15,12 @@ export interface PageMeta {
   noindex?: boolean;
   bodyClass?: string;
   wa?: string;            // link do WhatsApp padrão da página
+  /** "lp": página de conversão isolada, sem menu, sem links para outras páginas e sem botão flutuante. */
+  variant?: "site" | "lp";
+  /** Âncora do CTA do cabeçalho na variante "lp" (omitida = sem botão). */
+  lpCta?: { href: string; label: string };
+  /** Regras de speculation rules próprias da página (substituem as padrão). */
+  speculation?: string;
 }
 
 const FONTS = ["/fonts/cormorant-latin-wght-normal.woff2", "/fonts/cormorant-latin-wght-italic.woff2", "/fonts/jost-latin-wght-normal.woff2"];
@@ -90,6 +96,33 @@ function footer(wa: string) {
 <a class="wa-float" href="${wa}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp" data-cta="float">${ICON.whatsapp}<span class="wa-float__label">Fale conosco</span></a>`;
 }
 
+/** Cabeçalho da landing page: só a marca (sem link) e um CTA para o formulário. */
+function lpHeader(cta?: PageMeta["lpCta"]) {
+  return `<header class="site-header site-header--lp" data-header>
+  <div class="wrap site-header__inner">
+    <span class="brand">${logo()}</span>
+    ${cta ? `<a class="btn btn--sm btn--ghost lp-header-cta" href="${cta.href}" data-cta="header">${cta.label}</a>` : ""}
+  </div>
+</header>`;
+}
+
+/** Rodapé da landing page: identificação médica (CFM), endereço em texto e crédito. */
+function lpFooter() {
+  const year = new Date().getFullYear();
+  return `<footer class="site-footer site-footer--lp">
+  <div class="wrap">
+    <div class="lp-footer">
+      <span class="brand">${logo("logo--footer")}</span>
+      <p class="footer-small">Responsável técnica: ${SITE.doctor.name} · ${SITE.doctor.crm.map((c) => `${c.label} · ${c.rqe}`).join(" · ")}<br>${esc(SITE.address.full)} · ${SITE.hours.label}</p>
+    </div>
+    <div class="footer-bottom">
+      <span>© ${year} ${SITE.clinic}. Todos os direitos reservados.</span>
+      <span class="footer-credit">Desenvolvido por <a href="${SITE.credit.url}" target="_blank" rel="noopener">${SITE.credit.label}</a></span>
+    </div>
+  </div>
+</footer>`;
+}
+
 const SPECULATION = `<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.xml"}},{"not":{"href_matches":"/*.txt"}},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>`;
 
 export function layout(meta: PageMeta, assets: Assets, main: string) {
@@ -138,16 +171,16 @@ ${meta.preload ?? ""}
 <meta name="twitter:description" content="${esc(meta.description)}">
 <meta name="twitter:image" content="${og}">
 ${meta.jsonLd?.length ? ldScript(meta.jsonLd) : ""}
-${SPECULATION}
+${meta.speculation ?? SPECULATION}
 <script type="module" src="${assets.js}"></script>
 </head>
 <body${meta.bodyClass ? ` class="${meta.bodyClass}"` : ""}>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-${header(meta.path, wa)}
+${meta.variant === "lp" ? lpHeader(meta.lpCta) : header(meta.path, wa)}
 <main id="conteudo">
 ${main}
 </main>
-${footer(wa)}
+${meta.variant === "lp" ? lpFooter() : footer(wa)}
 </body>
 </html>`;
 }

@@ -6,7 +6,9 @@ reconstruído a partir de <https://carolinemourao.com.br> e publicado em **Cloud
 | Rota | Página |
 | --- | --- |
 | `/` | Home: especialidades, queixas, sobre, clínica (vídeo), frase, contato |
-| `/preenchimento-de-gluteos/` | Landing page 100% focada em preenchimento de glúteos |
+| `/preenchimento-de-gluteos/` | Landing page isolada (sem menu) focada em preenchimento de glúteos, com formulário |
+| `/preenchimento-de-gluteos/obrigado/` | Página de obrigado (noindex): leva ao WhatsApp com as respostas |
+| `/api/lead` | `POST` do formulário (Worker) |
 | `/404.html` | Página de erro |
 
 ## Comandos
@@ -40,7 +42,7 @@ src/
   build/     gerador estático: layout, páginas, SEO (JSON-LD, sitemap, robots, llms), build.ts
   client/    main.ts: animações de scroll e interações (sem dependências)
   styles/    main.css: design system e seções
-  worker/    index.ts: redirects 301 das URLs antigas do WordPress + noindex no *.workers.dev
+  worker/    index.ts: redirects 301 das URLs antigas do WordPress, POST /api/lead e noindex no *.workers.dev
 scripts/     otimização de imagens/vídeo, render 3D (Blender) e QA do dist/
 media-src/   originais (imagens, renders 3D)
 public/      mídia otimizada copiada para dist/
@@ -50,11 +52,35 @@ dist/        saída do build (não versionada)
 Para alterar telefone, endereço, horário, CRM ou links, edite **apenas** `src/content/site.ts` — tudo
 (páginas, rodapé, JSON-LD, llms.txt) é gerado a partir dele.
 
+## Landing page e formulário
+
+A landing page não tem menu nem links para outras páginas (só o crédito da P12 no rodapé): todos os CTAs levam ao
+formulário `#avaliacao`, em 3 etapas com perguntas condicionais:
+
+1. **Objetivo**: o que quer melhorar (múltipla escolha) e quando quer começar.
+2. **Histórico**: já fez procedimento nos glúteos? Se *sim*, abre "qual" e "há quanto tempo" (PMMA mostra um aviso);
+   gestante ou amamentando? Se *sim*, mostra o aviso de contraindicação (a pessoa pode seguir).
+3. **Contato**: nome, WhatsApp (máscara e validação), melhor período, observação opcional e consentimento (LGPD).
+
+Ao enviar, o navegador faz `POST /api/lead` e segue para `/preenchimento-de-gluteos/obrigado/`, que monta a mensagem
+do WhatsApp com as respostas e abre o WhatsApp sozinho em 5 segundos (o botão fica disponível). Sem JavaScript, o
+formulário continua funcionando (validação nativa e redirect 303 do Worker).
+
+O Worker valida os campos, ignora robôs (campo honeypot), recusa outras origens e **não grava nome nem telefone nos
+logs**. Para receber cada lead também num CRM, planilha ou n8n, cadastre o secret com a URL do webhook (JSON):
+
+```bash
+npx wrangler secret put LEAD_WEBHOOK_URL
+```
+
+Sem o secret, o lead chega só pelo WhatsApp. UTMs, `gclid` e `fbclid` da URL de entrada vão junto no payload.
+Eventos para GTM/Analytics no `dataLayer`: `cta_click`, `form_step`, `form_submit` e `generate_lead` (na página de obrigado).
+
 ## SEO, GEO e AEO
 
 - `title`, `description`, canonical para `https://carolinemourao.com.br`, Open Graph/Twitter com imagens 1200×630.
 - JSON-LD (`@graph`): `MedicalClinic`, `Person` (CRM/RQE e títulos), `WebSite`, `WebPage`/`MedicalWebPage`,
-  `BreadcrumbList`, `MedicalProcedure`, `Service`, `FAQPage` e `speakable`.
+  `MedicalProcedure`, `Service`, `FAQPage` e `speakable`.
 - Bloco "Em resumo" com resposta direta e FAQ visível = schema (respostas para buscadores e IAs).
 - `sitemap.xml` (com imagens), `robots.txt` (libera crawlers de IA), `llms.txt` e `llms-full.txt`.
 - Redirects 301 das URLs antigas (`/home2-2/`, `wp-sitemap.xml`, `/feed/`, variações de "glúteos" etc.) no Worker.
@@ -67,7 +93,7 @@ Para alterar telefone, endereço, horário, CRM ou links, edite **apenas** `src/
 - Fontes variáveis self-hosted (Cormorant + Jost, subset latin) com `preload` e fallback métrico.
 - Imagem LCP com `preload` + `fetchpriority="high"`; demais imagens `lazy`.
 - Vídeo sem áudio, `preload="none"`, toca só quando visível; mapa do Google carrega no clique.
-- Speculation Rules (prerender) entre home e landing page; cache imutável para `/assets/` (nomes com hash) e `/fonts/`,
+- Speculation Rules (prerender) na home e prefetch da página de obrigado na landing page; cache imutável para `/assets/` (nomes com hash) e `/fonts/`,
   30 dias + `stale-while-revalidate` para `/img/` e `/media/` (regras geradas em `dist/_headers`).
 - `prefers-reduced-motion` respeitado em todas as animações (inclui o autoplay do vídeo).
 

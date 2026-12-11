@@ -7,6 +7,8 @@ export interface Faq { q: string; a: string }
 
 export const LP = {
   path: "/preenchimento-de-gluteos/",
+  /** Página de obrigado (noindex): recebe quem envia o formulário e leva ao WhatsApp. */
+  thanks: "/preenchimento-de-gluteos/obrigado/",
   title: "Preenchimento de Glúteos em São Paulo",
   seoTitle: "Preenchimento de Glúteos em São Paulo | Dra. Caroline Mourão, Dermatologista",
   description:
@@ -137,6 +139,24 @@ export const FAQ: Faq[] = [
   { q: "Quais são os cuidados depois da aplicação?", a: "No caso do bioestimulador, a massagem orientada nos dias seguintes é essencial para um resultado uniforme. Também é comum evitar calor excessivo e exercícios intensos nos primeiros dias. Todas as orientações são passadas por escrito no consultório." },
   { q: "O preenchimento substitui a prótese de glúteos?", a: "Não. O preenchimento melhora contorno, firmeza e projeção de forma natural, mas não entrega o mesmo ganho de volume de uma cirurgia. Se o objetivo for um aumento expressivo, isso é conversado com honestidade na avaliação." },
   { q: "Quem não pode fazer?", a: "Gestantes e lactantes, pessoas com infecção ou inflamação ativa na região, doenças autoimunes ou distúrbios de coagulação não controlados e quem tem alergia a algum componente do produto. A avaliação médica confirma a indicação." },
-  { q: "Quanto custa o preenchimento de glúteos?", a: "O valor depende da substância indicada, da quantidade necessária e do número de sessões. Por isso, é definido após a avaliação com a dermatologista. Fale com a clínica pelo WhatsApp para agendar." },
-  { q: "Onde fica a clínica?", a: "A Clínica Médica Caroline Mourão fica na Rua Cristiano Viana, 328, sala 1012, em Cerqueira César, São Paulo, SP. O atendimento é de segunda a sexta, das 9h às 20h, com agendamento pelo WhatsApp (11) 96043-6698." },
+  { q: "Quanto custa o preenchimento de glúteos?", a: "O valor depende da substância indicada, da quantidade necessária e do número de sessões. Por isso, é definido após a avaliação com a dermatologista. Para agendar, preencha o formulário de avaliação nesta página." },
+  { q: "Onde fica a clínica?", a: "A Clínica Médica Caroline Mourão fica na Rua Cristiano Viana, 328, sala 1012, em Cerqueira César, São Paulo, SP. O atendimento é de segunda a sexta, das 9h às 20h, com horário agendado." },
 ];
+
+/**
+ * Formulário de avaliação (3 etapas, com perguntas condicionais).
+ * Os valores viram a mensagem pronta do WhatsApp na página de obrigado e o payload de /api/lead.
+ */
+export const FORM = {
+  objetivos: [
+    "Mais projeção e volume",
+    "Mais firmeza, menos flacidez",
+    "Melhorar celulite e textura",
+    "Contorno e simetria",
+    "Ainda não sei, quero orientação",
+  ],
+  inicio: ["O quanto antes", "Nos próximos 30 dias", "Só estou pesquisando"],
+  procedimentos: ["Bioestimulador de colágeno", "Ácido hialurônico", "PMMA", "Cirurgia ou prótese", "Não sei informar"],
+  tempo: ["Menos de 6 meses", "Entre 6 meses e 1 ano", "Mais de 1 ano"],
+  periodos: ["Manhã", "Tarde", "Noite", "Qualquer horário"],
+};
