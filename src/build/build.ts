@@ -12,6 +12,7 @@ import { layout, type Assets } from "./layout.ts";
 import * as P from "./pages.ts";
 import { sitemapXml, robotsTxt, llmsTxt, llmsFullTxt, type SitemapEntry } from "./seo.ts";
 import { imageUrl } from "./html.ts";
+import { gtmCsp } from "./gtm.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const DIST = join(ROOT, "dist");
@@ -59,14 +60,16 @@ async function writePage(path: string, html: string) {
   await writeFile(file, minifyHtml(html));
 }
 
-const headers = () => `/*
+const headers = () => {
+  const csp = gtmCsp();
+  return `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-speculation-rules' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; frame-src https://www.google.com https://maps.google.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-speculation-rules'${csp.script} https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:${csp.img}; media-src 'self'; font-src 'self'; frame-src https://www.google.com https://maps.google.com${csp.frame}; connect-src 'self' https://cloudflareinsights.com${csp.connect}; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; upgrade-insecure-requests
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -95,6 +98,7 @@ ${LP.thanks}
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
 `;
+};
 
 const MANIFEST = {
   name: SITE.name,

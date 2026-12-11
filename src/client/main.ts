@@ -2,6 +2,9 @@
  * Interações do site — sem dependências.
  * Tudo é aprimoramento progressivo: sem JS o conteúdo continua visível e navegável.
  */
+import { track, initConsent } from "./consent.ts";
+import { telefoneBrasileiro } from "../worker/antispam.ts";
+
 const root = document.documentElement;
 root.classList.add("js");
 
@@ -13,8 +16,6 @@ const saveData = Boolean(conn?.saveData);
 const $ = <T extends Element = HTMLElement>(sel: string, ctx: ParentNode = document) => ctx.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, ctx: ParentNode = document) => Array.from(ctx.querySelectorAll<T>(sel));
 
-type DL = { dataLayer?: unknown[] };
-const track = (event: string, data: Record<string, unknown> = {}) => (window as unknown as DL).dataLayer?.push({ event, ...data });
 
 /** sessionStorage com tolerância a modo privado / storage bloqueado. */
 const store = {
@@ -347,6 +348,8 @@ interface Lead {
   tempo: string; gestante: string; periodo: string; mensagem: string;
 }
 
+const PHONE_MSG = "Confira o WhatsApp: informe um número válido, com DDD, por exemplo (11) 91234-5678.";
+
 function formatPhone(raw: string) {
   let d = raw.replace(/\D/g, "");
   if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
@@ -396,8 +399,7 @@ function initLeadForm() {
       if (boxes.length) boxes[0].setCustomValidity(boxes.some((b) => b.checked) ? "" : "Escolha pelo menos uma opção.");
     }
     if (phone && step.contains(phone)) {
-      const n = phone.value.replace(/\D/g, "").length;
-      phone.setCustomValidity(n === 0 || n === 10 || n === 11 ? "" : "Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.");
+      phone.setCustomValidity(phone.value.trim() === "" || telefoneBrasileiro(phone.value) ? "" : PHONE_MSG);
     }
     return $$<HTMLInputElement>("input, textarea", step).find((i) => !i.disabled && !i.closest("[hidden]") && !i.checkValidity()) ?? null;
   };
@@ -468,7 +470,20 @@ function initLeadForm() {
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), 4000);
     try {
-      await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" }, signal: ctrl.signal, keepalive: true });
+      const res = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" }, signal: ctrl.signal, keepalive: true });
+      if (res.status === 422) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        if (body.error === "telefone" && phone) {
+          // o Worker recusou o número: volta ao passo do telefone e mostra a mensagem
+          submit.disabled = false;
+          submit.classList.remove("is-loading");
+          const k = Math.max(0, steps.findIndex((s) => s.contains(phone)));
+          if (k !== current) show(k, false);
+          phone.setCustomValidity(PHONE_MSG);
+          validate(steps[k]);
+          return;
+        }
+      }
     } catch { /* segue para o obrigado */ } finally { window.clearTimeout(timer); }
     location.assign(form.dataset.thanks || "/");
   });
@@ -541,6 +556,7 @@ initResults();
 initTimeline();
 initFaq();
 initStickyCta();
+initConsent();
 initCtaTracking();
 initUtm();
 initLeadForm();

@@ -5,6 +5,8 @@
  * - noindex no subdomínio *.workers.dev (o conteúdo canônico é carolinemourao.com.br);
  * - todo o resto é servido pelo binding ASSETS (com os cabeçalhos de dist/_headers).
  */
+import { telefoneBrasileiro, temLink } from "./antispam";
+
 interface Env {
   ASSETS: Fetcher;
   /** Opcional (secret): URL que recebe cada lead em JSON (n8n, Make, CRM...). Sem ele, o lead segue só pelo WhatsApp. */
@@ -81,8 +83,15 @@ export async function handleLead(request: Request, env: Env, ctx: ExecutionConte
 
   const nome = clean(form.get("nome"), 80);
   const whatsapp = clean(form.get("whatsapp"), 20).replace(/\D/g, "");
-  if (nome.length < 2 || whatsapp.length < 10 || whatsapp.length > 13 || form.get("consentimento") !== "sim") {
-    return json(422, { ok: false, error: "fields" });
+  if (nome.length < 2 || form.get("consentimento") !== "sim") return json(422, { ok: false, error: "fields" });
+  // telefone brasileiro plausível (DDD existente, celular com 9, sem número repetido); aceita +55
+  if (!telefoneBrasileiro(whatsapp)) {
+    return json(422, { ok: false, error: "telefone", message: "Confira o WhatsApp: informe um número válido, com DDD." });
+  }
+  // link no que o visitante digita é spam: descarta em silêncio (como o honeypot), sem repassar ao webhook
+  if (temLink(`${nome} | ${clean(form.get("mensagem"), 500)}`)) {
+    console.warn("lead descartado: link no texto");
+    return done();
   }
 
   const lead: Record<string, string | string[]> = {

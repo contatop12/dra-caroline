@@ -1,6 +1,7 @@
 import { SITE, NAV, WA, mapsUrl } from "../content/site.ts";
 import { esc, ICON, imageEntry } from "./html.ts";
 import { ldScript } from "./seo.ts";
+import { gtmEnabled, gtmHead, gtmNoscript } from "./gtm.ts";
 
 export interface Assets { css: string; js: string }
 
@@ -172,15 +173,30 @@ ${meta.preload ?? ""}
 <meta name="twitter:image" content="${og}">
 ${meta.jsonLd?.length ? ldScript(meta.jsonLd) : ""}
 ${meta.speculation ?? SPECULATION}
+${gtmHead()}
 <script type="module" src="${assets.js}"></script>
 </head>
 <body${meta.bodyClass ? ` class="${meta.bodyClass}"` : ""}>
+${gtmNoscript()}
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 ${meta.variant === "lp" ? lpHeader(meta.lpCta) : header(meta.path, wa)}
 <main id="conteudo">
 ${main}
 </main>
 ${meta.variant === "lp" ? lpFooter() : footer(wa)}
+${cookieBar()}
 </body>
 </html>`;
+}
+
+/** Aviso de cookies (modelo opt-out): só existe quando há GTM configurado. */
+export function cookieBar() {
+  if (!gtmEnabled) return "";
+  return `<div class="cookie-bar" data-cookie-bar hidden role="region" aria-label="Aviso de cookies">
+  <p>Usamos cookies para melhorar sua experiência e medir o desempenho do site.</p>
+  <div class="cookie-bar__actions">
+    <button class="cookie-bar__no" type="button" data-cookie-choice="denied">Não quero</button>
+    <button class="btn btn--primary btn--sm" type="button" data-cookie-choice="granted">Entendi</button>
+  </div>
+</div>`;
 }
