@@ -59,7 +59,7 @@ async function writePage(path: string, html: string) {
   await writeFile(file, minifyHtml(html));
 }
 
-const HEADERS = `/*
+const headers = () => `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
@@ -90,6 +90,10 @@ const HEADERS = `/*
 
 /
   Link: </preenchimento-de-gluteos/>; rel=prefetch
+
+${LP.thanks}
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 `;
 
 const MANIFEST = {
@@ -133,6 +137,7 @@ async function main() {
         { loc: imageUrl("3d/colageno-helice", "webp", 1200), title: "Tripla hélice de colágeno: como age o bioestimulador" },
       ],
     },
+    { page: P.obrigado(), priority: 0 },
     { page: P.notFound(), priority: 0 },
   ];
 
@@ -147,7 +152,7 @@ async function main() {
   await writeFile(join(DIST, "llms.txt"), llmsTxt());
   await writeFile(join(DIST, "llms-full.txt"), llmsFullTxt());
   await writeFile(join(DIST, "site.webmanifest"), JSON.stringify(MANIFEST, null, 2));
-  await writeFile(join(DIST, "_headers"), HEADERS);
+  await writeFile(join(DIST, "_headers"), headers());
   await mkdir(join(DIST, ".well-known"), { recursive: true });
   await writeFile(
     join(DIST, ".well-known", "security.txt"),

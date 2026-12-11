@@ -133,7 +133,7 @@ export function gluteosService() {
     provider: { "@id": ORG_ID },
     areaServed: { "@type": "City", name: "São Paulo" },
     url: SITE.url + LP.path,
-    availableChannel: { "@type": "ServiceChannel", serviceUrl: `https://wa.me/${SITE.whatsapp}`, servicePhone: SITE.phoneE164 },
+    availableChannel: { "@type": "ServiceChannel", serviceUrl: `${SITE.url}${LP.path}#avaliacao`, servicePhone: SITE.phoneE164 },
   };
 }
 
@@ -169,6 +169,7 @@ export function robotsTxt() {
 User-agent: *
 Allow: /
 Disallow: /cdn-cgi/
+Disallow: /api/
 
 User-agent: Googlebot
 Allow: /

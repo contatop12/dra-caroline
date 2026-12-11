@@ -2,7 +2,7 @@ import { SITE, WA, waLink, mapsUrl, mapsEmbed } from "../content/site.ts";
 import { CATEGORIAS, QUEIXAS, SOBRE_TEXTO, FRASE, type Procedimento } from "../content/home.ts";
 import {
   LP, RESUMO, FATOS, BENEFICIOS, DORES, AREAS, TECNICAS, INDICADO, CONTRAINDICADO, ETAPAS,
-  LINHA_DO_TEMPO, COMPARATIVO, DIFERENCIAIS, FAQ,
+  LINHA_DO_TEMPO, COMPARATIVO, DIFERENCIAIS, FAQ, FORM,
 } from "../content/gluteos.ts";
 import { esc, picture, preloadImage, words, ICON, QUEIXA_ICON } from "./html.ts";
 import type { PageMeta } from "./layout.ts";
@@ -256,10 +256,90 @@ function areaMapSvg() {
   </svg>`;
 }
 
+/* ---------------------- formulário de avaliação (LP) ---------------------- */
+
+const choice = (type: "radio" | "checkbox", name: string, value: string, attrs = "") =>
+  `<label class="choice"><input type="${type}" name="${name}" value="${esc(value)}"${attrs}><span>${esc(value)}</span></label>`;
+
+/** Grupo de opções. `req`: "native" (required no HTML), "cond" (obrigatório só quando visível) ou "none". */
+function question(legend: string, type: "radio" | "checkbox", name: string, opts: readonly string[], req: "native" | "cond" | "none", hint?: string, cls = "") {
+  const attrs = type === "radio" && req === "native" ? " required" : type === "radio" && req === "cond" ? " data-req" : "";
+  const group = type === "checkbox" && req !== "none" ? " data-group-required" : "";
+  return `<fieldset class="q ${cls}"${group}>
+    <legend class="q__title">${legend}</legend>
+    ${hint ? `<p class="q__hint">${hint}</p>` : ""}
+    <div class="choices">${opts.map((o) => choice(type, name, o, attrs)).join("")}</div>
+  </fieldset>`;
+}
+
+function leadForm() {
+  const steps = ["Seu objetivo", "Seu histórico", "Seu contato"];
+  return `<section class="section lead" id="avaliacao" data-theme="dark" aria-labelledby="avaliacao-title">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="lead__art" data-parallax="-0.12" aria-hidden="true">${picture("3d/colageno-helice", { alt: "", sizes: "(min-width: 900px) 420px, 70vw", max: 800 })}</div>
+  <div class="wrap lead__grid">
+    <div class="lead__intro" data-reveal>
+      <p class="eyebrow">Avaliação individual</p>
+      <h2 class="section-title" id="avaliacao-title">Seu contorno, <em>no seu tempo</em>, com quem entende de pele.</h2>
+      <p class="section-lead">Responda três etapas rápidas. Assim a equipe da Dra. Caroline já recebe você no WhatsApp sabendo o seu objetivo.</p>
+      <ol class="lead__how">
+        <li><span>1</span>Você conta seu objetivo e seu histórico</li>
+        <li><span>2</span>Seguimos para o WhatsApp com a mensagem pronta</li>
+        <li><span>3</span>A clínica confirma o melhor horário da avaliação</li>
+      </ol>
+      <p class="lead__note">${ICON.pin}<span>${esc(SITE.address.full)}<br>${SITE.hours.label}</span></p>
+    </div>
+    <form class="lead-form" action="/api/lead" method="post" data-lead-form data-thanks="${LP.thanks}" data-reveal>
+      <div class="lead-form__top" aria-hidden="true">
+        <ol class="lead-form__steps">${steps.map((t, i) => `<li data-dot="${i}"${i === 0 ? ' class="is-active"' : ""}><span>${i + 1}</span>${t}</li>`).join("")}</ol>
+        <div class="lead-form__bar"><span data-progress></span></div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-step-live></p>
+
+      <div class="lead-step" data-step="0" role="group" aria-labelledby="etapa-0">
+        <h3 class="lead-step__title" id="etapa-0" tabindex="-1">${steps[0]}</h3>
+        ${question("O que você gostaria de melhorar?", "checkbox", "objetivo", FORM.objetivos, "native", "Pode marcar mais de uma opção.")}
+        ${question("Quando você gostaria de começar?", "radio", "inicio", FORM.inicio, "native", undefined, "q--row")}
+      </div>
+
+      <div class="lead-step" data-step="1" role="group" aria-labelledby="etapa-1">
+        <h3 class="lead-step__title" id="etapa-1" tabindex="-1">${steps[1]}</h3>
+        ${question("Já fez algum procedimento nos glúteos?", "radio", "ja_fez", ["Não", "Sim"], "native", undefined, "q--row")}
+        <div class="q-cond" data-show-if="ja_fez=Sim">
+          ${question("Qual procedimento?", "checkbox", "procedimento", FORM.procedimentos, "cond", "Marque todos que já fez.")}
+          <p class="q-alert" data-show-if="procedimento=PMMA" role="note">${ICON.shield}<span>Que bom que você avisou. Quem já tem PMMA precisa de uma avaliação ainda mais cuidadosa, e a Dra. Caroline vai conversar sobre isso com você na consulta.</span></p>
+          ${question("Há quanto tempo foi o último?", "radio", "tempo", FORM.tempo, "cond", undefined, "q--row")}
+        </div>
+        ${question("Você está gestante ou amamentando?", "radio", "gestante", ["Não", "Sim"], "native", undefined, "q--row")}
+        <p class="q-alert" data-show-if="gestante=Sim" role="note">${ICON.heart}<span>O preenchimento não é indicado durante a gestação e a amamentação. Você pode seguir mesmo assim e agendar uma consulta para planejar o melhor momento.</span></p>
+      </div>
+
+      <div class="lead-step" data-step="2" role="group" aria-labelledby="etapa-2">
+        <h3 class="lead-step__title" id="etapa-2" tabindex="-1">${steps[2]}</h3>
+        <div class="fields">
+          <label class="field"><span>Seu nome</span><input type="text" name="nome" autocomplete="name" required minlength="2" maxlength="80" placeholder="Como podemos te chamar?"></label>
+          <label class="field"><span>Seu WhatsApp com DDD</span><input type="tel" name="whatsapp" autocomplete="tel-national" inputmode="tel" required maxlength="16" pattern="\\(?\\d{2}\\)? ?\\d{4,5}-?\\d{4}" placeholder="(11) 91234-5678" data-phone></label>
+        </div>
+        ${question("Melhor período para a clínica falar com você", "radio", "periodo", FORM.periodos, "none", undefined, "q--row")}
+        <label class="field"><span>Quer contar mais alguma coisa? <small>(opcional)</small></span><textarea name="mensagem" rows="3" maxlength="500" placeholder="Uma dúvida, uma preferência de dia…"></textarea></label>
+        <label class="consent"><input type="checkbox" name="consentimento" value="sim" required><span>Autorizo a ${SITE.clinic} a falar comigo pelo WhatsApp sobre a minha avaliação. Meus dados não são compartilhados com terceiros.</span></label>
+        <div class="hp" aria-hidden="true"><label>Empresa <input type="text" name="empresa" tabindex="-1" autocomplete="off"></label></div>
+      </div>
+
+      <div class="lead-form__nav">
+        <button type="button" class="btn btn--ghost-light" data-prev hidden>${ICON.arrow}<span>Voltar</span></button>
+        <button type="button" class="btn btn--wa btn--lg" data-next><span>Continuar</span>${ICON.arrow}</button>
+        <button type="submit" class="btn btn--wa btn--lg" data-submit>${ICON.whatsapp}<span>Enviar e ir para o WhatsApp</span></button>
+      </div>
+      <p class="lead-form__foot">Leva menos de 1 minuto · sem compromisso</p>
+    </form>
+  </div>
+</section>`;
+}
+
 export function gluteos(): Page {
-  const wa = WA.gluteos;
   const ctaBtn = (where: string, label = "Agendar minha avaliação", cls = "btn--wa btn--lg") =>
-    `<a class="btn ${cls}" href="${wa}" target="_blank" rel="noopener" data-cta="lp-${where}" data-magnetic>${ICON.whatsapp}<span>${label}</span></a>`;
+    `<a class="btn ${cls}" href="#avaliacao" data-cta="lp-${where}" data-magnetic><span>${label}</span>${ICON.arrowDown}</a>`;
 
   const main = `
 <section class="lp-hero" data-theme="dark" aria-labelledby="lp-title">
@@ -267,7 +347,6 @@ export function gluteos(): Page {
   <div class="lp-hero__glow" data-glow aria-hidden="true"></div>
   <div class="wrap lp-hero__grid">
     <div class="lp-hero__content">
-      <nav class="breadcrumb" aria-label="Você está em" data-reveal><a href="/">Início</a><span aria-hidden="true">/</span><span aria-current="page">Preenchimento de glúteos</span></nav>
       <h1 class="lp-hero__title" id="lp-title"><span class="hero__kicker">Preenchimento de Glúteos em São Paulo</span><span class="display">${words("Contorno, firmeza e projeção <em>sem cirurgia.</em>")}</span></h1>
       <p class="lp-hero__lead" data-reveal style="--i:3">Bioestimulador de colágeno e ácido hialurônico aplicados por dermatologista, em consultório e com anestesia local, para um bumbum mais firme, com curvas naturais e proporcionais ao seu corpo.</p>
       <div class="hero__actions" data-reveal style="--i:4">
@@ -449,29 +528,18 @@ export function gluteos(): Page {
 <section class="section faq-section" id="perguntas-frequentes" aria-labelledby="faq-title">
   <div class="wrap faq-section__grid">
     <div class="faq-section__aside">
-      ${sectionHead("Dúvidas frequentes", `Perguntas sobre <em>preenchimento de glúteos</em>`, "Não encontrou sua dúvida? Fale com a clínica pelo WhatsApp.")}
-      <a class="btn btn--primary" href="${WA.gluteosDuvida}" target="_blank" rel="noopener" data-cta="lp-faq" data-reveal>${ICON.whatsapp}<span>Tirar uma dúvida</span></a>
+      ${sectionHead("Dúvidas frequentes", `Perguntas sobre <em>preenchimento de glúteos</em>`, "Não encontrou sua dúvida? Escreva no formulário de avaliação e a equipe responde pelo WhatsApp.")}
+      <div data-reveal>${ctaBtn("faq", "Fazer minha avaliação", "btn--primary")}</div>
     </div>
     ${faqList(FAQ)}
   </div>
 </section>
 
-<section class="section final-cta" data-theme="dark" aria-labelledby="final-title">
-  <div class="grain" aria-hidden="true"></div>
-  <div class="final-cta__art" data-parallax="-0.12" aria-hidden="true">${picture("3d/colageno-helice", { alt: "", sizes: "(min-width: 900px) 420px, 70vw", max: 800 })}</div>
-  <div class="wrap final-cta__inner" data-reveal>
-    <p class="eyebrow eyebrow--light">Avaliação individual</p>
-    <h2 class="section-title" id="final-title">Seu contorno, <em>no seu tempo</em>, com quem entende de pele.</h2>
-    <p>Agende sua avaliação com a Dra. Caroline Mourão e descubra qual plano faz sentido para o seu corpo.</p>
-    ${ctaBtn("final")}
-  </div>
-</section>
-
-${contactBlock(wa, "Agende sua <em>avaliação</em>", "Atendimento de segunda a sexta, das 9h às 20h, em Cerqueira César, São Paulo. O valor do tratamento é definido após a avaliação.")}
+${leadForm()}
 
 <div class="sticky-cta" data-sticky-cta>
   <p><strong>Preenchimento de glúteos</strong><span>Avaliação com dermatologista</span></p>
-  <a class="btn btn--wa btn--sm" href="${wa}" target="_blank" rel="noopener" data-cta="lp-sticky">${ICON.whatsapp}<span>Agendar</span></a>
+  <a class="btn btn--wa btn--sm" href="#avaliacao" data-cta="lp-sticky"><span>Agendar</span>${ICON.arrowDown}</a>
 </div>
 `;
 
@@ -484,7 +552,10 @@ ${contactBlock(wa, "Agende sua <em>avaliação</em>", "Atendimento de segunda a 
       ogImageAlt: "Preenchimento de glúteos em São Paulo com a Dra. Caroline Mourão",
       preload: preloadImage("cards/gluteos", "(min-width: 1000px) 420px, 78vw"),
       bodyClass: "page-lp",
-      wa,
+      variant: "lp",
+      lpCta: { href: "#avaliacao", label: "Agendar avaliação" },
+      // pré-carrega a página de obrigado (só prefetch: o prerender dispararia o redirecionamento)
+      speculation: `<script type="speculationrules">{"prefetch":[{"urls":["${LP.thanks}"]}]}</script>`,
       jsonLd: [
         LD.clinic(),
         LD.doctor(),
@@ -496,15 +567,43 @@ ${contactBlock(wa, "Agende sua <em>avaliação</em>", "Atendimento de segunda a 
           dateModified: LP.updated,
           primaryImageOfPage: SITE.url + "/og-preenchimento-de-gluteos.jpg",
           speakable: { "@type": "SpeakableSpecification", cssSelector: [".capsule", ".faq__item h3"] },
-          breadcrumb: { "@id": `${SITE.url}${LP.path}#breadcrumb` },
         }),
-        { ...LD.breadcrumbs([{ name: "Início", path: "/" }, { name: "Preenchimento de glúteos", path: LP.path }]), "@id": `${SITE.url}${LP.path}#breadcrumb` },
         LD.gluteosProcedure(),
         LD.gluteosService(),
         LD.faqPage(FAQ, LP.path),
       ],
     },
     main,
+  };
+}
+
+/* ============================ OBRIGADO (LP) ============================ */
+
+export function obrigado(): Page {
+  return {
+    meta: {
+      path: LP.thanks,
+      title: `Respostas recebidas | ${LP.title} | ${SITE.brand}`,
+      description: "Recebemos suas respostas. Continue no WhatsApp para confirmar sua avaliação de preenchimento de glúteos.",
+      noindex: true,
+      bodyClass: "page-lp page-thanks",
+      variant: "lp",
+      speculation: "",
+    },
+    main: `<section class="thanks" data-theme="dark" aria-labelledby="thanks-title">
+  <div class="grain" aria-hidden="true"></div>
+  <div class="thanks__art" aria-hidden="true">${picture("3d/colageno-helice", { alt: "", sizes: "(min-width: 900px) 380px, 60vw", max: 800 })}</div>
+  <div class="wrap thanks__inner">
+    <span class="thanks__check" aria-hidden="true">${ICON.check}</span>
+    <p class="eyebrow">Respostas recebidas</p>
+    <h1 class="section-title" id="thanks-title"><span data-thanks-hello>Tudo certo!</span> <em>Falta só um passo.</em></h1>
+    <p class="thanks__lead">Para confirmar sua avaliação, continue no WhatsApp da clínica. A mensagem com as suas respostas já vai pronta, é só enviar.</p>
+    <a class="btn btn--wa btn--lg" href="${WA.gluteos}" data-wa-final data-cta="obrigado">${ICON.whatsapp}<span>Continuar no WhatsApp</span></a>
+    <p class="thanks__count" data-countdown hidden>Abrindo o WhatsApp em <strong data-count>5</strong> segundos</p>
+    <dl class="thanks__summary" data-summary hidden></dl>
+    <p class="thanks__meta">${SITE.hours.label} · ${SITE.doctor.name} · ${SITE.doctor.crm[0].label} · ${SITE.doctor.crm[0].rqe}</p>
+  </div>
+</section>`,
   };
 }
 

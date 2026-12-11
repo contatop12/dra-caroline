@@ -13,6 +13,19 @@ const saveData = Boolean(conn?.saveData);
 const $ = <T extends Element = HTMLElement>(sel: string, ctx: ParentNode = document) => ctx.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, ctx: ParentNode = document) => Array.from(ctx.querySelectorAll<T>(sel));
 
+type DL = { dataLayer?: unknown[] };
+const track = (event: string, data: Record<string, unknown> = {}) => (window as unknown as DL).dataLayer?.push({ event, ...data });
+
+/** sessionStorage com tolerância a modo privado / storage bloqueado. */
+const store = {
+  get<T>(key: string): T | null {
+    try { return JSON.parse(sessionStorage.getItem(key) || "null") as T | null; } catch { return null; }
+  },
+  set(key: string, value: unknown) {
+    try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* sem storage: segue sem persistir */ }
+  },
+};
+
 /* ----------------------------- revelação inicial ----------------------------- */
 requestAnimationFrame(() => document.body.classList.add("is-ready"));
 
@@ -299,7 +312,7 @@ function initStickyCta() {
   const hero = $(".lp-hero");
   if (!bar || !hero) return;
   // esconde a barra enquanto o hero, o contato ou o rodapé estão na tela (não cobre o crédito do rodapé)
-  const blockers = [$("#contato"), $(".site-footer")].filter((el): el is HTMLElement => !!el);
+  const blockers = [$("#contato"), $("#avaliacao"), $(".site-footer")].filter((el): el is HTMLElement => !!el);
   const inView = new Set<Element>();
   let heroOut = false;
   const sync = () => bar.classList.toggle("is-visible", heroOut && inView.size === 0);
@@ -313,12 +326,207 @@ function initStickyCta() {
 
 /* ------------------------- rastreio leve de cliques em CTA ------------------------- */
 function initCtaTracking() {
-  type DL = { dataLayer?: unknown[] };
   document.addEventListener("click", (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>("[data-cta]");
-    if (!a) return;
-    (window as unknown as DL).dataLayer?.push({ event: "cta_click", cta: a.dataset.cta, href: a.href });
+    if (a) track("cta_click", { cta: a.dataset.cta, href: a.href });
   });
+}
+
+/* --------------------- UTMs de anúncios (guardadas na sessão) --------------------- */
+const TRACKING_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"];
+function initUtm() {
+  const q = new URLSearchParams(location.search);
+  const found = TRACKING_KEYS.filter((k) => q.get(k));
+  if (found.length) store.set("utm", Object.fromEntries(found.map((k) => [k, q.get(k)!.slice(0, 200)])));
+}
+
+/* -------------------- formulário de avaliação (landing page) -------------------- */
+const LEAD_KEY = "lead-gluteos";
+interface Lead {
+  nome: string; objetivo: string[]; inicio: string; ja_fez: string; procedimento: string[];
+  tempo: string; gestante: string; periodo: string; mensagem: string;
+}
+
+function formatPhone(raw: string) {
+  let d = raw.replace(/\D/g, "");
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+  d = d.slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+}
+
+function initLeadForm() {
+  const form = $<HTMLFormElement>("[data-lead-form]");
+  if (!form) return;
+  form.noValidate = true; // validação por etapa (sem JS, vale a validação nativa do navegador)
+  form.classList.add("is-enhanced");
+  const steps = $$(".lead-step", form);
+  const dots = $$("[data-dot]", form);
+  const bar = $("[data-progress]", form);
+  const live = $("[data-step-live]", form);
+  const prev = $<HTMLButtonElement>("[data-prev]", form)!;
+  const next = $<HTMLButtonElement>("[data-next]", form)!;
+  const submit = $<HTMLButtonElement>("[data-submit]", form)!;
+  const conds = $$("[data-show-if]", form);
+  const phone = $<HTMLInputElement>("[data-phone]", form);
+  let current = 0;
+
+  const checked = (name: string) => $$<HTMLInputElement>(`input[name="${name}"]:checked:not(:disabled)`, form).map((i) => i.value);
+
+  // perguntas condicionais: mostra/oculta e desliga os campos ocultos (não são enviados nem validados)
+  const syncConditions = () => {
+    for (const el of conds) {
+      const [name, value] = (el.dataset.showIf || "").split("=");
+      const parentHidden = Boolean(el.parentElement?.closest("[data-show-if][hidden]"));
+      const show = !parentHidden && checked(name).includes(value);
+      if (el.hidden === !show) continue;
+      el.hidden = !show;
+      $$<HTMLInputElement>("input, textarea", el).forEach((i) => {
+        i.disabled = !show;
+        if (i.hasAttribute("data-req")) i.required = show;
+      });
+      if (show && !reduceMotion) el.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: "cubic-bezier(.22,1,.36,1)" });
+    }
+  };
+
+  const firstInvalid = (step: HTMLElement) => {
+    for (const g of $$("[data-group-required]", step)) {
+      const boxes = $$<HTMLInputElement>("input[type=checkbox]", g).filter((b) => !b.disabled);
+      if (boxes.length) boxes[0].setCustomValidity(boxes.some((b) => b.checked) ? "" : "Escolha pelo menos uma opção.");
+    }
+    if (phone && step.contains(phone)) {
+      const n = phone.value.replace(/\D/g, "").length;
+      phone.setCustomValidity(n === 0 || n === 10 || n === 11 ? "" : "Informe o WhatsApp com DDD, por exemplo (11) 91234-5678.");
+    }
+    return $$<HTMLInputElement>("input, textarea", step).find((i) => !i.disabled && !i.closest("[hidden]") && !i.checkValidity()) ?? null;
+  };
+
+  const validate = (step: HTMLElement) => {
+    const bad = firstInvalid(step);
+    if (!bad) return true;
+    bad.closest(".q, .field, .consent")?.classList.add("has-error");
+    bad.reportValidity();
+    return false;
+  };
+
+  const show = (i: number, focus = true) => {
+    current = i;
+    steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
+    dots.forEach((d, k) => { d.classList.toggle("is-active", k === i); d.classList.toggle("is-done", k < i); });
+    bar?.style.setProperty("--p", String((i + 1) / steps.length));
+    prev.hidden = i === 0;
+    next.hidden = i === steps.length - 1;
+    submit.hidden = i !== steps.length - 1;
+    const title = $(".lead-step__title", steps[i]);
+    if (live) live.textContent = `Etapa ${i + 1} de ${steps.length}: ${title?.textContent ?? ""}`;
+    if (!focus) return;
+    title?.focus({ preventScroll: true });
+    if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  };
+
+  next.addEventListener("click", () => {
+    if (!validate(steps[current])) return;
+    track("form_step", { form: "gluteos", step: current + 1 });
+    show(current + 1);
+  });
+  prev.addEventListener("click", () => show(current - 1));
+
+  form.addEventListener("change", (e) => {
+    const t = e.target as HTMLInputElement;
+    syncConditions();
+    t.closest(".has-error")?.classList.remove("has-error");
+    const g = t.closest("[data-group-required]");
+    if (g) $<HTMLInputElement>("input", g)?.setCustomValidity("");
+  });
+  form.addEventListener("input", (e) => (e.target as Element).closest(".has-error")?.classList.remove("has-error"));
+  // Enter num campo de texto avança a etapa em vez de enviar o formulário
+  form.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key === "Enter" && t.tagName === "INPUT" && current < steps.length - 1) { e.preventDefault(); next.click(); }
+  });
+  phone?.addEventListener("input", () => { phone.value = formatPhone(phone.value); phone.setCustomValidity(""); });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    for (let k = 0; k < steps.length; k++) {
+      if (firstInvalid(steps[k])) { if (k !== current) show(k); validate(steps[k]); return; }
+    }
+    submit.disabled = true;
+    submit.classList.add("is-loading");
+    const data = new FormData(form);
+    Object.entries(store.get<Record<string, string>>("utm") ?? {}).forEach(([k, v]) => data.append(k, v));
+    const one = (k: string) => String(data.get(k) ?? "").trim();
+    const lead: Lead = {
+      nome: one("nome"), objetivo: data.getAll("objetivo").map(String), inicio: one("inicio"), ja_fez: one("ja_fez"),
+      procedimento: data.getAll("procedimento").map(String), tempo: one("tempo"), gestante: one("gestante"),
+      periodo: one("periodo"), mensagem: one("mensagem"),
+    };
+    store.set(LEAD_KEY, lead);
+    track("form_submit", { form: "gluteos" });
+    // envia o lead ao Worker (webhook/CRM); se falhar, o contato segue pelo WhatsApp na página de obrigado
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 4000);
+    try {
+      await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" }, signal: ctrl.signal, keepalive: true });
+    } catch { /* segue para o obrigado */ } finally { window.clearTimeout(timer); }
+    location.assign(form.dataset.thanks || "/");
+  });
+
+  syncConditions();
+  show(0, false);
+}
+
+/* ---------------- página de obrigado: mensagem pronta e ida ao WhatsApp ---------------- */
+function initThanks() {
+  const btn = $<HTMLAnchorElement>("[data-wa-final]");
+  const lead = store.get<Lead>(LEAD_KEY);
+  if (!btn || !lead) return;
+  const list = (v: string[] | string) => (Array.isArray(v) ? v.join(", ") : v || "").trim();
+  const historico = lead.ja_fez === "Sim"
+    ? ["Sim", list(lead.procedimento), lead.tempo ? `há ${lead.tempo.toLowerCase().replace(/^há /, "")}` : ""].filter(Boolean).join(", ")
+    : lead.ja_fez;
+  const rows = ([
+    ["Objetivo", list(lead.objetivo)],
+    ["Quando começar", lead.inicio],
+    ["Procedimento anterior nos glúteos", historico],
+    ["Gestante ou amamentando", lead.gestante],
+    ["Melhor período para contato", lead.periodo],
+    ["Observação", lead.mensagem],
+  ] as [string, string][]).filter(([, v]) => v);
+  const text = [`Olá! Sou ${lead.nome} e vim pela página de preenchimento de glúteos. Quero agendar minha avaliação.`, "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n");
+  btn.href = `${btn.href.split("?")[0]}?text=${encodeURIComponent(text)}`;
+
+  const first = lead.nome.split(/\s+/)[0];
+  const hello = $("[data-thanks-hello]");
+  if (hello && first) hello.textContent = `Tudo certo, ${first}!`;
+  const dl = $("[data-summary]");
+  if (dl && rows.length) {
+    rows.forEach(([k, v]) => {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v;
+      dl.append(dt, dd);
+    });
+    dl.hidden = false;
+  }
+  if (!store.get<boolean>("lead-gluteos-tracked")) { track("generate_lead", { form: "gluteos" }); store.set("lead-gluteos-tracked", true); }
+
+  // redireciona sozinho em 5 s (o botão continua disponível para quem preferir tocar)
+  const box = $("[data-countdown]");
+  const num = $("[data-count]");
+  const start = () => {
+    let n = 5;
+    if (box) box.hidden = false;
+    const timer = window.setInterval(() => {
+      n -= 1;
+      if (num) num.textContent = String(n);
+      if (n <= 0) { window.clearInterval(timer); location.assign(btn.href); }
+    }, 1000);
+    btn.addEventListener("click", () => { window.clearInterval(timer); if (box) box.hidden = true; });
+  };
+  const doc = document as Document & { prerendering?: boolean };
+  if (doc.prerendering) document.addEventListener("prerenderingchange", start, { once: true });
+  else start();
 }
 
 initHeader();
@@ -334,3 +542,6 @@ initTimeline();
 initFaq();
 initStickyCta();
 initCtaTracking();
+initUtm();
+initLeadForm();
+initThanks();
