@@ -27,9 +27,9 @@ export function gtmCsp() {
   if (!gtmEnabled) return { script: "", img: "", frame: "", connect: "" };
   const hash = createHash("sha256").update(gtmHeadScript).digest("base64");
   return {
-    script: ` 'sha256-${hash}' https://www.googletagmanager.com https://www.google-analytics.com`,
-    img: " https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://www.google.com.br https://googleads.g.doubleclick.net https://www.facebook.com",
+    script: ` 'sha256-${hash}' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net`,
+    img: " https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://www.google.com.br https://googleads.g.doubleclick.net https://www.facebook.com https://www.googleadservices.com",
     frame: " https://www.googletagmanager.com",
-    connect: " https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com https://www.google.com.br https://googleads.g.doubleclick.net",
+    connect: " https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com https://www.google.com.br https://googleads.g.doubleclick.net https://www.googleadservices.com https://www.facebook.com https://connect.facebook.net",
   };
 }

@@ -60,4 +60,4 @@ export const NAV = [
  * ID do contêiner do Google Tag Manager (ex.: "GTM-XXXXXXX"). FONTE ÚNICA: layout, CSP e aviso de cookies leem daqui.
  * Vazio = nada carrega (nem o GTM, nem o aviso de cookies). Preencher quando o contêiner estiver criado.
  */
-export const GTM_ID = "";
+export const GTM_ID = "GTM-PJVK5974";
